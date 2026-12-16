@@ -1,5 +1,5 @@
 const mediaList = document.getElementById('mediaList');
-const mediaSheetUrl = 'https://docs.google.com/spreadsheets/d/1VJgPLSTKU752g4j9_PXB-sji7XwLDwqwxiMGPQvQ9jk/gviz/tq?tqx=out:csv';
+const mediaSheetUrl = 'https://docs.google.com/spreadsheets/d/1BjRAC35G74CYgUUkntD-I8NwLE8aiNt6KH_8lLLQALQ/gviz/tq?tqx=out:csv&gid=0&headers=1';
 
 function parseCsv(text) {
   const rows = [];
