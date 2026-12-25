@@ -9,4 +9,4 @@
 - privacy.html: Privacy Policy
 - assets/: 画像・動画・回転GIF
 
-公開URL: https://manekipark.github.io/home/
+公開URL: https://abejin.com/
