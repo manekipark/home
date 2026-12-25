@@ -1,0 +1,150 @@
+/* Typography-only wordmark and business links on the original design. */
+.hero .hero-name{margin:.2em 0 .22em;line-height:1.08;font-size:clamp(3.7rem,10vw,7.2rem);font-weight:850;letter-spacing:.12em;padding-left:.12em}
+.hero-profession{margin:0;font-size:.84rem;font-weight:700;letter-spacing:.23em}
+.hero-message{margin:.05rem 0 1.35rem;font-size:clamp(1rem,1.9vw,1.25rem);font-weight:650;letter-spacing:.10em}
+.business-link{display:inline-block;text-decoration:none!important;border:1px solid #1d1d1b;background:#232321;color:#fff;font-size:.9rem;font-weight:750;line-height:1.4;padding:.72rem 1.1rem}
+.business-link:hover,.business-link:focus-visible{background:#fff;color:#151513}
+a.sub-name,.footer-name{font-size:clamp(1.5rem,4vw,2.25rem);font-weight:850;letter-spacing:.1em;text-decoration:none;line-height:1.25;display:inline-flex;flex-direction:column;align-items:center;justify-content:center}
+.sub-name span,.footer-name span{font-size:.75rem;font-weight:700;letter-spacing:.17em;margin-top:.32em}
+.footer-name{font-size:1.25rem;align-items:flex-start}
+.business-offers{padding-inline-start:1.2em;font-size:.97rem;line-height:1.8}
+.business-offers li+li{margin-top:.24rem}
+.lecture-contact-links .business-link{background:#232321;color:#fff;border-color:#232321}
+.lecture-contact-links .business-link:hover,.lecture-contact-links .business-link:focus-visible{background:#fff;color:#151513}
+.business-email{margin-top:.85rem;font-size:.93rem}
+@media(max-width:450px){.hero .hero-name{font-size:clamp(3.35rem,14vw,5rem)}.hero-message{font-size:.94rem}}
+
+/* Lift the existing fieldwork card into the top of the original site. */
+.hero:has(.park-lead){display:block;text-align:left;padding:90px 20px 64px}
+.park-lead{width:min(100%,var(--max));margin:0 auto;display:grid;grid-template-columns:1fr 1.02fr;gap:clamp(25px,5vw,70px);align-items:center}
+.park-lead-copy{min-width:0}
+.hero .park-lead h1{font-size:clamp(2rem,4.15vw,4.1rem);line-height:1.23;letter-spacing:-.035em;margin:.2em 0 .45em;overflow-wrap:anywhere;font-weight:850}
+.park-lead .eyebrow{font-size:.9rem;margin:0 0 .35rem}
+.park-lead-summary{line-height:1.82;color:#444;margin:0;max-width:29em}
+.park-lead-guide{margin:.7rem 0 0;font-size:.88rem;font-weight:700}
+.park-lead-actions{display:flex;flex-wrap:wrap;gap:12px 17px;align-items:center;margin-top:1.25rem}
+.park-lead-secondary{font-size:.9rem;font-weight:700;text-underline-offset:4px;padding-block:.35rem}
+.park-lead-photo{aspect-ratio:4/3}
+.park-guide-inquiry{margin-top:1em}
+.card-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:735px){.hero:has(.park-lead){padding:82px 16px 40px}.park-lead{grid-template-columns:1fr;gap:24px}.hero .park-lead h1{font-size:clamp(2rem,6.1vw,3rem)}.park-lead-photo{aspect-ratio:4/3}}
+@media(max-width:480px){.card-grid.two{grid-template-columns:1fr}}
+
+/* Editorial reference: centered logotype, full-bleed reel, then image and copy. */
+.hero.editorial-masthead{min-height:0;display:block;padding:clamp(66px,9vw,120px) 20px clamp(40px,6vw,72px);text-align:center}
+.editorial-masthead h1{line-height:1;letter-spacing:normal}
+.editorial-wordmark{display:block;width:min(700px,86vw);height:auto;margin:0 auto;mix-blend-mode:multiply}
+.editorial-site-name{margin:.75rem 0 .1rem;font-size:clamp(1.12rem,2.8vw,1.65rem);font-weight:800;letter-spacing:.09em}
+.editorial-subtitle{margin:.45rem 0 0;font-size:.92rem;color:#464643}
+.editorial-reel.content-orbit{padding:0 0 14px;border:0;background:#333;overflow:hidden}
+.editorial-reel .orbit-stage{--reel-card:clamp(330px,45vw,540px);--reel-step:calc(var(--reel-card)*.86);width:min(100%,1500px);height:calc(var(--reel-card) + 36px);perspective:1200px}
+.editorial-reel .orbit-card{width:var(--reel-card);aspect-ratio:1/1;transform:translate(-50%,-50%) translateX(calc(var(--offset,0)*var(--reel-step))) translateZ(calc(var(--depth,0)*-34px)) rotateY(calc(var(--offset,0)*-12deg)) scale(calc(1 - var(--depth,0)*.105));opacity:calc(1 - var(--depth,0)*.22)}
+.editorial-reel .orbit-card-panel{border-radius:0;box-shadow:none;background:#2f2f2d;color:#fff;display:grid;align-content:end;min-height:0;width:100%;height:auto;aspect-ratio:1/1;box-sizing:border-box;padding:24px clamp(20px,3vw,42px) 30px;gap:.25rem;grid-template-columns:1fr;grid-template-rows:auto auto;transform:none}
+.editorial-reel .orbit-card-panel:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+.editorial-reel .orbit-card.is-active .orbit-card-panel{box-shadow:0 14px 30px rgba(0,0,0,.38)}
+.editorial-reel .orbit-card a.orbit-card-panel:hover,.editorial-reel .orbit-card a.orbit-card-panel:focus-visible{transform:none}
+.editorial-reel .orbit-card-panel::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 38%,rgba(0,0,0,.76));z-index:1}
+.editorial-reel .orbit-card-panel img{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;object-fit:cover;object-position:center 50%;border-radius:0;filter:grayscale(1);display:block}
+.editorial-reel .orbit-card-panel h3,.editorial-reel .orbit-card-panel p{position:relative;color:#fff;z-index:2;margin:0;grid-column:1}
+.editorial-reel .orbit-card-panel h3{font-size:clamp(1.1rem,5.8cqw,1.9rem);line-height:1.18;letter-spacing:.035em}
+.editorial-reel .orbit-card-panel p{font-size:clamp(.83rem,3.3cqw,1.02rem)}
+.editorial-reel .orbit-controls{margin-top:12px}
+.editorial-reel .orbit-btn{width:44px;height:44px}
+.editorial-guide{scroll-margin-top:1.5rem}
+@media(max-width:760px){.editorial-reel .orbit-stage{height:auto;width:100%;padding-block:0;gap:5px}.editorial-reel .orbit-card{flex-basis:var(--mobile-card);width:auto}.editorial-reel .orbit-card-panel{height:auto;aspect-ratio:1/1;padding:18px}.editorial-reel .orbit-controls{margin-top:8px}.hero.editorial-masthead{padding-top:72px}.editorial-site-name{letter-spacing:.04em}}
+.editorial-wordmark{filter:grayscale(1) contrast(1.27)}
+.editorial-reel .orbit-card-panel > img{grid-area:auto}
+.editorial-reel .orbit-card-panel.crossword-card-panel{background:#c0c0c0}
+.editorial-reel .orbit-card-panel.crossword-card-panel img{height:76%;object-fit:contain;object-position:center center;background:#c0c0c0}
+.editorial-reel .orbit-card-panel.crossword-card-panel::before{background:linear-gradient(transparent 46%,rgba(0,0,0,.8))}
+a.footer-name{color:#f3f3f0}
+#park-origin{scroll-margin-top:5rem}
+
+/* Shared wordmark used in the lecture page header and footer. */
+a.sub-logo.lecture-header-logo{width:clamp(120px,24vw,158px);height:auto;aspect-ratio:3/1;line-height:0}
+a.lecture-header-logo img,a.lecture-footer-logo img{display:block;width:100%;height:auto;object-fit:contain;box-shadow:none}
+a.lecture-header-logo img{filter:grayscale(1) contrast(1.27);mix-blend-mode:multiply}
+a.lecture-footer-logo{width:clamp(135px,30vw,168px);line-height:0}
+a.lecture-footer-logo img{filter:grayscale(1) contrast(1.27) invert(1);mix-blend-mode:screen}
+
+a.sub-logo.lecture-header-mark{width:clamp(58px,12vw,76px);min-height:44px;aspect-ratio:200/124}
+a.lecture-header-mark img{filter:none}
+
+.editorial-wordmark.editorial-wordmark-abejin{width:min(540px,86vw);filter:none;mix-blend-mode:normal}
+
+.footer-brand .footer-abejin-logo{display:inline-block;line-height:0}
+.footer-brand .footer-abejin-logo img{display:block;width:clamp(140px,35vw,176px);max-width:100%;height:auto;filter:invert(1);mix-blend-mode:screen;margin:0}
+
+/* Balance the typographic weight on the right in a narrow masthead. */
+@media(max-width:600px){
+  .editorial-wordmark.editorial-wordmark-abejin{width:82vw;transform:translateX(-6px)}
+}
+
+/* Reuse only the approved symbol at the left of the masthead. */
+.sub-logo.abejin-header-mark{width:clamp(58px,12vw,76px);min-height:44px;aspect-ratio:598/457;line-height:0;flex-shrink:0}
+.abejin-header-mark img{display:block;width:100%;height:auto}
+
+/* Collapsed park background, directly beneath the guide. */
+.park-disclosures{margin-top:1.5rem;display:grid;gap:.5rem;scroll-margin-top:5rem}
+.park-disclosures .feature-detail{margin:0;padding:0;border:1px solid #cececa}
+.park-disclosures .feature-detail summary{min-height:44px;padding:.7rem .85rem;line-height:1.5}
+.park-disclosures .feature-detail summary:focus-visible{outline:2px solid #0e3242;outline-offset:2px}
+.park-disclosures .feature-detail > div{padding:0 .85rem .9rem}
+
+/* A tactile, accessible action on the lecture card. */
+.lecture-request-button{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:16px;padding:.75rem 1.2rem;border:1px solid #232321;background:#232321;color:#fff;text-decoration:none;font-size:.95rem;font-weight:750;letter-spacing:.06em;box-shadow:0 3px 0 #8a8a86;transition:background .16s,color .16s,transform .16s,box-shadow .16s;touch-action:manipulation}
+@media(hover:hover){.lecture-request-button:hover{background:#fff;color:#232321;transform:translateY(-2px);box-shadow:0 5px 0 #8a8a86}}
+.lecture-request-button:focus-visible{outline:2px solid #232321;outline-offset:5px}
+.lecture-request-button:active{transform:translateY(3px);box-shadow:0 0 0 #8a8a86;background:#444;color:#fff}
+@media(prefers-reduced-motion:reduce){.lecture-request-button{transition:none}}
+
+/* Keep the digital portrait clear on the desktop reel and narrow mobile card. */
+.editorial-reel .orbit-card-panel img.profile-cg-thumbnail{object-position:63% 13%}
+
+/* Align the masthead mark exactly to the line of Japanese text. */
+.editorial-masthead-inner{display:inline-grid;grid-template-columns:auto;max-width:100%;justify-items:stretch}
+.editorial-masthead-inner h1{contain:inline-size;margin:0;width:100%}
+.editorial-masthead-inner .editorial-wordmark.editorial-wordmark-abejin{width:100%;max-width:none;height:auto;transform:none;margin:0}
+.editorial-masthead-inner .editorial-site-name{white-space:nowrap;width:max-content;max-width:100%}
+.profile-portrait-media{display:contents}
+
+.editorial-reel .orbit-card-panel .profile-cg-thumbnail{grid-area:auto}
+
+/* Full-body low-poly turntable: reserve the bottom area for the editorial caption. */
+.editorial-reel .orbit-card-panel.profile-card-panel{background:#a3a3a3}
+.editorial-reel .orbit-card-panel.profile-card-panel img.profile-cg-thumbnail{width:100%;height:83%;object-fit:contain;object-position:center center;background:#a3a3a3;filter:none}
+.editorial-reel .orbit-card-panel.profile-card-panel::before{background:linear-gradient(transparent 55%,rgba(0,0,0,.78) 100%)}
+
+/* Profile name and affiliations */
+#guideName .profile-name-roman{display:inline-block;font-size:.59em;font-weight:500;letter-spacing:.045em;white-space:nowrap;margin-left:.35em}
+.copy .profile-affiliations{font-size:clamp(.88rem,1.5vw,1rem);font-weight:600;line-height:1.7;margin:.25rem 0 1.2rem}
+.profile-affiliations span{display:block;overflow-wrap:anywhere}
+
+/* Mobile: the browser still owns horizontal scrolling. Stable square
+   slots never transform; only their visual panels respond to scroll position. */
+.editorial-reel .orbit-card.is-repositioning{transition:none!important}
+@media(max-width:760px){
+  .editorial-reel .orbit-stage{--mobile-card:min(75vw,360px);display:flex;position:relative;height:auto;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:max(14px,calc((100% - var(--mobile-card))/2));padding:12px max(14px,calc((100% - var(--mobile-card))/2)) 14px;gap:6px;touch-action:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-behavior:auto;perspective:none}
+  .editorial-reel .orbit-card{position:relative;top:auto;left:auto;flex:0 0 var(--mobile-card);width:var(--mobile-card);aspect-ratio:1/1;transform:none!important;opacity:1!important;scroll-snap-align:center;scroll-snap-stop:always;transition:none}
+  .editorial-reel .orbit-card .orbit-card-panel,.editorial-reel .orbit-card a.orbit-card-panel:hover,.editorial-reel .orbit-card a.orbit-card-panel:focus-visible{
+    width:100%;height:auto;aspect-ratio:1/1;
+    transform:perspective(1000px) translateX(var(--panel-shift,0px)) rotateY(var(--panel-yaw,0deg)) scale(var(--panel-scale,1));
+    opacity:var(--panel-opacity,1);transition:none;
+    box-shadow:0 8px 16px rgba(0,0,0,.22);
+  }
+  .editorial-reel .orbit-card.is-active .orbit-card-panel{box-shadow:0 12px 22px rgba(0,0,0,.3)}
+  .editorial-reel .orbit-card-panel h3{font-size:clamp(1.05rem,5.8cqw,1.75rem)}
+  .editorial-reel .orbit-card-panel p{font-size:clamp(.82rem,3.5cqw,1.02rem)}
+}
+@media(prefers-reduced-motion:reduce){.editorial-reel .orbit-card{transition:none!important}}
+
+/* Profile: the top-left breadcrumb replaces the symbol on this page only. */
+.sub-hero .profile-breadcrumb{display:flex;align-items:center;gap:.4em;min-height:44px;font-size:.9rem;line-height:1.4;color:inherit;white-space:nowrap}
+.sub-hero .profile-breadcrumb a{color:inherit;text-decoration:underline;text-underline-offset:.18em}
+.sub-hero .profile-breadcrumb a:focus-visible{outline:2px solid #111;outline-offset:4px}
+
+/* Profile: begin the content directly below the breadcrumb. */
+.profile-page .sub-hero{padding-bottom:12px}
+.profile-page .page-shell{padding-top:8px}
+.profile-page .media-page,.profile-page .feature{margin-block:0}
+.profile-page #guideName{margin:0 0 16px;font-size:clamp(1.7rem,3vw,2.45rem);line-height:1.35;letter-spacing:-.04em}

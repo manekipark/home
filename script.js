@@ -6,10 +6,15 @@ const orbitPrev = document.querySelector('.orbit-prev');
 const orbitNext = document.querySelector('.orbit-next');
 const orbitCount = document.querySelector('.orbit-count');
 const orbitMobile = window.matchMedia('(max-width: 760px)');
+const orbitCloneCount = 2;
 let orbitIndex = 0;
+let orbitSlots = [];
 let orbitScrollFrame = 0;
-let orbitScrollTarget = -1;
-let orbitScrollUnlockTimer = 0;
+let orbitSettleTimer = 0;
+let orbitArrowTarget = null;
+let orbitTouching = false;
+
+function modulo(index, length) { return (index % length + length) % length; }
 
 function circularOffset(cardIndex, activeIndex, length) {
   let offset = cardIndex - activeIndex;
@@ -19,45 +24,36 @@ function circularOffset(cardIndex, activeIndex, length) {
   return offset;
 }
 
-function scrollOrbitCardIntoView(cardIndex, behavior = 'smooth') {
-  if (!orbitStage || !orbitMobile.matches) return;
-  const card = orbitCards[cardIndex];
-  const left = card.offsetLeft - (orbitStage.clientWidth - card.offsetWidth) / 2;
-  orbitScrollTarget = cardIndex;
-  clearTimeout(orbitScrollUnlockTimer);
-  orbitStage.scrollTo({ left, behavior: reduceMotion.matches ? 'auto' : behavior });
-  orbitScrollUnlockTimer = window.setTimeout(() => {
-    orbitScrollTarget = -1;
-    syncOrbitFromScroll();
-  }, reduceMotion.matches || behavior === 'auto' ? 0 : 1000);
-}
-
-function syncOrbitFromScroll() {
-  if (!orbitStage || !orbitMobile.matches || orbitScrollTarget !== -1) return;
-  const stageCenter = orbitStage.scrollLeft + orbitStage.clientWidth / 2;
-  let closestIndex = orbitIndex;
-  let closestDistance = Infinity;
-  orbitCards.forEach((card, cardIndex) => {
-    const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-    const distance = Math.abs(cardCenter - stageCenter);
-    if (distance < closestDistance) {
-      closestDistance = distance;
-      closestIndex = cardIndex;
-    }
+// Depth follows the actual native scrolling position, including duplicate
+// slots used for the seamless loop. These CSS effects do not change snap geometry.
+function paintOrbitDepth() {
+  if (!orbitMobile.matches || !orbitSlots.length) return;
+  const center = orbitStage.scrollLeft + orbitStage.clientWidth / 2;
+  const slotWidth = orbitSlots[0].offsetWidth;
+  const step = slotWidth + 6;
+  orbitSlots.forEach(slot => {
+    const phase = Math.max(-2,Math.min(2,(slot.offsetLeft + slot.offsetWidth/2 - center)/step));
+    const depth = Math.abs(phase);
+    const direction = Math.max(-1,Math.min(1,phase));
+    const scale = 1 - .115*Math.min(depth,1.7);
+    slot.style.setProperty('--panel-scale',scale.toFixed(3));
+    slot.style.setProperty('--panel-yaw',(reduceMotion.matches?0:-direction*17).toFixed(2)+'deg');
+    slot.style.setProperty('--panel-shift',(-direction * Math.min(23, slotWidth*.075)).toFixed(2)+'px');
+    slot.style.setProperty('--panel-opacity',(1-.32*Math.min(depth,1.6)).toFixed(3));
   });
-  if (closestIndex !== orbitIndex) setOrbit(closestIndex);
 }
 
-function cancelOrbitScrollLock() {
-  clearTimeout(orbitScrollUnlockTimer);
-  orbitScrollTarget = -1;
-}
-
-function setOrbit(nextIndex, scroll = false) {
+function setOrbit(nextIndex) {
   if (!orbitCards.length) return;
-  orbitIndex = (nextIndex + orbitCards.length) % orbitCards.length;
+  orbitIndex = modulo(nextIndex, orbitCards.length);
   orbitCards.forEach((card, cardIndex) => {
     const offset = circularOffset(cardIndex, orbitIndex, orbitCards.length);
+    const oldOffset = card.dataset.orbitOffset;
+    if (!orbitMobile.matches && oldOffset !== undefined && Math.abs(offset - Number(oldOffset)) > 1) {
+      card.classList.add('is-repositioning');
+      requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove('is-repositioning')));
+    }
+    card.dataset.orbitOffset = String(offset);
     const depth = Math.min(Math.abs(offset), 3);
     card.style.setProperty('--offset', offset);
     card.style.setProperty('--depth', depth);
@@ -65,46 +61,151 @@ function setOrbit(nextIndex, scroll = false) {
     card.classList.toggle('is-active', cardIndex === orbitIndex);
     card.setAttribute('aria-current', cardIndex === orbitIndex ? 'true' : 'false');
   });
+  orbitSlots.forEach(card => {
+    if (card.dataset.orbitClone) card.classList.toggle('is-active', Number(card.dataset.orbitLogical) === orbitIndex);
+  });
+  paintOrbitDepth();
   if (orbitCount) orbitCount.textContent = `${String(orbitIndex + 1).padStart(2, '0')} / ${String(orbitCards.length).padStart(2, '0')}`;
-  if (scroll) scrollOrbitCardIntoView(orbitIndex);
 }
 
-function moveOrbit(step) { setOrbit(orbitIndex + step, true); }
+function cloneOrbitCard(index) {
+  const copy = orbitCards[index].cloneNode(true);
+  copy.dataset.orbitClone = 'true';
+  copy.dataset.orbitLogical = String(index);
+  copy.classList.remove('is-repositioning');
+  copy.removeAttribute('aria-current');
+  copy.setAttribute('aria-hidden','true');
+  copy.querySelectorAll('a,button,[tabindex]').forEach(x=>x.setAttribute('tabindex','-1'));
+  return copy;
+}
+
+function orbitSlotLeft(slot) {
+  return slot.offsetLeft - (orbitStage.clientWidth - slot.offsetWidth) / 2;
+}
+
+function closestOrbitSlotIndex() {
+  if (!orbitSlots.length) return 0;
+  const center = orbitStage.scrollLeft + orbitStage.clientWidth / 2;
+  let closest = 0, min = Infinity;
+  orbitSlots.forEach((slot,i) => {
+    const distance = Math.abs(slot.offsetLeft + slot.offsetWidth / 2 - center);
+    if (distance < min) { closest = i; min = distance; }
+  });
+  return closest;
+}
+
+function scrollToOrbitSlot(index, smooth = false) {
+  const slot = orbitSlots[index];
+  if (!slot) return;
+  const left = orbitSlotLeft(slot);
+  if (smooth && !reduceMotion.matches) orbitStage.scrollTo({left, behavior:'smooth'});
+  else { orbitStage.scrollLeft = left; paintOrbitDepth(); }
+}
+
+function settleOrbit() {
+  clearTimeout(orbitSettleTimer);
+  if (!orbitMobile.matches || !orbitSlots.length || orbitTouching) return;
+  orbitArrowTarget = null;
+  const nearest = orbitSlots[closestOrbitSlotIndex()];
+  if (!nearest) return;
+  const logical = Number(nearest.dataset.orbitLogical);
+  setOrbit(logical);
+  // The two duplicates at each edge provide the identical adjacent peeks.
+  // Rebase to the corresponding real card instantly, after momentum stops.
+  if (nearest.dataset.orbitClone) scrollToOrbitSlot(orbitCloneCount + logical);
+}
+
+function scheduleOrbitSettle() {
+  clearTimeout(orbitSettleTimer);
+  orbitSettleTimer = setTimeout(settleOrbit, 180);
+}
+
+function onOrbitScroll() {
+  if (!orbitMobile.matches || !orbitSlots.length) return;
+  cancelAnimationFrame(orbitScrollFrame);
+  orbitScrollFrame = requestAnimationFrame(() => {
+    const nearest = orbitSlots[closestOrbitSlotIndex()];
+    if (nearest) setOrbit(Number(nearest.dataset.orbitLogical));
+  });
+  scheduleOrbitSettle();
+}
+
+function enableOrbitMobile() {
+  if (!orbitStage || orbitSlots.length) return;
+  const n = orbitCards.length;
+  const before = Array.from({length:orbitCloneCount},(_,i)=>cloneOrbitCard(modulo(n-orbitCloneCount+i,n)));
+  const after = Array.from({length:orbitCloneCount},(_,i)=>cloneOrbitCard(i%n));
+  orbitStage.prepend(...before); orbitStage.append(...after);
+  orbitSlots = [...before, ...orbitCards, ...after];
+  setOrbit(orbitIndex);
+  scrollToOrbitSlot(orbitCloneCount+orbitIndex);
+  orbitStage.classList.add('orbit-native-ready');
+  paintOrbitDepth();
+}
+
+function disableOrbitMobile() {
+  clearTimeout(orbitSettleTimer);
+  cancelAnimationFrame(orbitScrollFrame);
+  orbitArrowTarget = null; orbitTouching = false;
+  orbitSlots.filter(x=>x.dataset.orbitClone).forEach(x=>x.remove());
+  orbitSlots = [];
+  orbitStage.classList.remove('orbit-native-ready');
+  orbitStage.scrollLeft = 0;
+  setOrbit(orbitIndex);
+}
+
+function moveOrbit(step) {
+  if (!orbitMobile.matches) { setOrbit(orbitIndex+step); return; }
+  if (!orbitSlots.length) return;
+  let base = orbitArrowTarget ?? closestOrbitSlotIndex();
+  let next = base + step;
+  if (next < 0 || next >= orbitSlots.length) {
+    base = orbitCloneCount + Number(orbitSlots[base].dataset.orbitLogical);
+    scrollToOrbitSlot(base); next = base + step;
+  }
+  orbitArrowTarget = next;
+  setOrbit(Number(orbitSlots[next].dataset.orbitLogical));
+  scrollToOrbitSlot(next,true);
+  scheduleOrbitSettle();
+}
 
 if (orbitStage && orbitCards.length) {
-  orbitPrev?.addEventListener('click', () => moveOrbit(-1));
-  orbitNext?.addEventListener('click', () => moveOrbit(1));
-  orbitStage.addEventListener('keydown', e => {
-    if (e.key === 'ArrowLeft') { e.preventDefault(); moveOrbit(-1); }
-    if (e.key === 'ArrowRight') { e.preventDefault(); moveOrbit(1); }
+  orbitCards.forEach((card,i)=>card.dataset.orbitLogical=String(i));
+  orbitPrev?.addEventListener('click',()=>moveOrbit(-1));
+  orbitNext?.addEventListener('click',()=>moveOrbit(1));
+  orbitStage.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft'){e.preventDefault();moveOrbit(-1)}
+    if(e.key==='ArrowRight'){e.preventDefault();moveOrbit(1)}
   });
-  orbitCards.forEach((card, cardIndex) => {
-    card.addEventListener('focusin', () => setOrbit(cardIndex, orbitMobile.matches));
-    card.addEventListener('pointerenter', () => {
-      if (window.matchMedia('(min-width: 761px)').matches) setOrbit(cardIndex);
+  orbitCards.forEach((card,i)=>{
+    card.addEventListener('focusin',()=>{
+      if (!orbitMobile.matches) setOrbit(i);
+      else if (!orbitTouching && orbitSlots.length && orbitIndex!==i) {
+        setOrbit(i);scrollToOrbitSlot(orbitCloneCount+i);
+      }
+    });
+    card.addEventListener('pointerenter',()=>{
+      if (!orbitMobile.matches && window.matchMedia('(hover: hover) and (pointer: fine)').matches) setOrbit(i);
     });
   });
-  orbitStage.addEventListener('scroll', () => {
-    if (!orbitMobile.matches || orbitScrollTarget !== -1) return;
-    cancelAnimationFrame(orbitScrollFrame);
-    orbitScrollFrame = requestAnimationFrame(syncOrbitFromScroll);
-  }, { passive: true });
-  orbitStage.addEventListener('scrollend', () => {
-    if (orbitScrollTarget === -1) return;
-    const card = orbitCards[orbitScrollTarget];
-    const targetLeft = card.offsetLeft - (orbitStage.clientWidth - card.offsetWidth) / 2;
-    if (Math.abs(orbitStage.scrollLeft - targetLeft) < 2) cancelOrbitScrollLock();
-  });
-  orbitStage.addEventListener('pointerdown', cancelOrbitScrollLock, { passive: true });
-  orbitStage.addEventListener('wheel', cancelOrbitScrollLock, { passive: true });
-  orbitMobile.addEventListener('change', event => {
-    if (event.matches) requestAnimationFrame(() => scrollOrbitCardIntoView(orbitIndex, 'auto'));
-    else {
-      cancelOrbitScrollLock();
-      orbitStage.scrollLeft = 0;
-    }
-  });
+  orbitStage.addEventListener('scroll',onOrbitScroll,{passive:true});
+  orbitStage.addEventListener('scrollend',settleOrbit,{passive:true});
+  // Allow the browser and iOS WebKit to own the touch gesture and momentum.
+  orbitStage.addEventListener('touchstart',()=>{orbitTouching=true;orbitArrowTarget=null;clearTimeout(orbitSettleTimer)},{passive:true});
+  orbitStage.addEventListener('touchend',()=>{orbitTouching=false;scheduleOrbitSettle()},{passive:true});
+  orbitStage.addEventListener('touchcancel',()=>{orbitTouching=false;scheduleOrbitSettle()},{passive:true});
+  orbitStage.addEventListener('pointerdown',()=>{orbitArrowTarget=null},{passive:true});
+  orbitStage.addEventListener('wheel',()=>{orbitArrowTarget=null},{passive:true});
+  orbitMobile.addEventListener('change',e=>e.matches?enableOrbitMobile():disableOrbitMobile());
   setOrbit(0);
+  if (orbitMobile.matches) enableOrbitMobile();
+  let orbitLayoutWidth = orbitStage.clientWidth;
+  window.addEventListener('resize',()=>{
+    const width = orbitStage.clientWidth;
+    if (width === orbitLayoutWidth) return;
+    orbitLayoutWidth = width;
+    if (orbitMobile.matches && !orbitTouching && orbitSlots.length) scrollToOrbitSlot(orbitCloneCount+orbitIndex);
+  },{passive:true});
 }
 
 const mediaList = document.getElementById('mediaList');
@@ -212,3 +313,14 @@ async function loadMediaItems() {
 }
 
 loadMediaItems();
+
+// Open either park disclosure when its direct link is followed.
+function revealParkDisclosure() {
+  const id = location.hash.slice(1);
+  if (id === 'park-origin' || id === 'earthquake-damage') {
+    const item = document.getElementById(id);
+    if (item) item.open = true;
+  }
+}
+window.addEventListener('hashchange', revealParkDisclosure);
+revealParkDisclosure();
