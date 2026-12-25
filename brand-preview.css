@@ -106,6 +106,9 @@ a.lecture-header-mark img{filter:none}
 .editorial-masthead-inner h1{contain:inline-size;margin:0;width:100%}
 .editorial-masthead-inner .editorial-wordmark.editorial-wordmark-abejin{width:100%;max-width:none;height:auto;transform:none;margin:0}
 .editorial-masthead-inner .editorial-site-name{white-space:nowrap;width:max-content;max-width:100%}
+/* Center the existing icon at its original visual scale above the short English label. */
+.editorial-masthead-inner .editorial-wordmark.editorial-wordmark-abejin.editorial-masthead-symbol{width:clamp(100px,25vw,154px);max-width:100%;height:auto;margin-inline:auto}
+.editorial-masthead-inner .editorial-site-name{justify-self:center}
 .profile-portrait-media{display:contents}
 
 .editorial-reel .orbit-card-panel .profile-cg-thumbnail{grid-area:auto}
