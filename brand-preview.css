@@ -73,7 +73,7 @@ a.lecture-header-mark img{filter:none}
 .editorial-wordmark.editorial-wordmark-abejin{width:min(540px,86vw);filter:none;mix-blend-mode:normal}
 
 .footer-brand .footer-abejin-logo{display:inline-block;line-height:0}
-.footer-brand .footer-abejin-logo img{display:block;width:clamp(140px,35vw,176px);max-width:100%;height:auto;filter:invert(1);mix-blend-mode:screen;margin:0}
+.footer-brand .footer-abejin-logo img{display:block;width:clamp(66px,16.3vw,82px);max-width:100%;height:auto;filter:invert(1);mix-blend-mode:screen;margin:0}
 
 /* Balance the typographic weight on the right in a narrow masthead. */
 @media(max-width:600px){
@@ -141,7 +141,7 @@ a.lecture-header-mark img{filter:none}
 }
 @media(prefers-reduced-motion:reduce){.editorial-reel .orbit-card{transition:none!important}}
 
-/* Profile: the top-left breadcrumb replaces the symbol on this page only. */
+/* Consistent top-left breadcrumb on every main subpage. */
 .sub-hero .profile-breadcrumb{display:flex;align-items:center;gap:.4em;min-height:44px;font-size:.9rem;line-height:1.4;color:inherit;white-space:nowrap}
 .sub-hero .profile-breadcrumb a{color:inherit;text-decoration:underline;text-underline-offset:.18em}
 .sub-hero .profile-breadcrumb a:focus-visible{outline:2px solid #111;outline-offset:4px}
@@ -151,3 +151,81 @@ a.lecture-header-mark img{filter:none}
 .profile-page .page-shell{padding-top:8px}
 .profile-page .media-page,.profile-page .feature{margin-block:0}
 .profile-page #guideName{margin:0 0 16px;font-size:clamp(1.7rem,3vw,2.45rem);line-height:1.35;letter-spacing:-.04em}
+
+
+/* Compact routes under the slideshow, without duplicate feature imagery. */
+.home-quick-links{display:grid;gap:12px;max-width:620px;margin:0 auto;align-items:stretch}
+.home-quick-links .lecture-request-button{margin-top:0}
+.home-quick-link{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.2em .4em;min-height:52px;padding:.7rem .85rem;border:1px solid #232321;color:#232321;background:transparent;text-decoration:none;font-size:clamp(.9rem,1.7vw,1.06rem);font-weight:700;text-align:center;line-height:1.4;transition:background .16s,color .16s,transform .16s;touch-action:manipulation}
+.home-quick-link:focus-visible{outline:2px solid #232321;outline-offset:4px}
+@media(hover:hover){.home-quick-link:hover{background:#232321;color:#fff}}
+.home-quick-link:active{transform:translateY(2px)}
+.home-quick-description{margin:0;color:#4f4f4f;font-size:.84rem;line-height:1.65;text-align:center}
+@media(prefers-reduced-motion:reduce){.home-quick-link{transition:none}}
+
+
+/* Integrated biography and consistent English footer links. */
+.home-about{scroll-margin-top:5rem;margin-block:clamp(44px,7vw,80px)}
+.home-about .copy p:last-child{line-height:1.85}
+.home-contact #contact{scroll-margin-top:5rem}
+.footer-links[lang="en"]{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(14px,3vw,36px)}
+.footer-links[lang="en"] a{line-height:1.45;overflow-wrap:normal}
+
+/* English main menu: keep the footer order and fit all eight destinations. */
+.site-menu{padding:clamp(74px,12vh,100px) clamp(20px,6vw,54px) 28px;overflow-y:auto;overscroll-behavior:contain;text-align:center}
+.site-menu .menu-label{flex:none;margin:0 0 .85rem;font-size:.72rem}
+.site-menu>a{display:flex;align-items:center;justify-content:center;flex:none;min-height:44px;padding:clamp(10px,1.75vh,16px) 0;font-size:clamp(.95rem,3.6vw,1.18rem);line-height:1.28;letter-spacing:.045em;font-weight:750;text-align:center}
+.site-menu>a:hover,.site-menu>a:focus-visible{padding-left:0;background:rgba(0,0,0,.045)}
+.site-menu>a:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.site-menu .menu-social{flex:none;margin-top:auto;padding-top:22px}
+@media(max-height:560px){.site-menu{padding-top:68px;padding-bottom:20px}.site-menu .menu-social{padding-top:15px}}
+
+/* Responsive player for the selected YouTube video. */
+.video .youtube-video{border:0;aspect-ratio:16/9;height:auto;max-width:100%;background:#111}
+.video .youtube-video-link{margin-top:.75rem;font-size:.85rem;text-underline-offset:3px;color:inherit}
+
+/* Keep all three manga covers visible above the card caption. */
+.editorial-reel .orbit-card-panel.manga-card-panel::before{background:linear-gradient(180deg,transparent 67%,rgba(0,0,0,.78) 79%,rgba(0,0,0,.88) 100%)}
+.editorial-reel .orbit-card-panel.manga-card-panel p{line-height:1.45;overflow-wrap:normal}
+
+/* Match the masthead and carousel as one uninterrupted dark background. */
+.hero.editorial-masthead,.editorial-reel.content-orbit{background:repeating-linear-gradient(0deg,rgba(255,255,255,.014) 0 1px,rgba(0,0,0,.018) 1px 2px),#202020;color:#f5f5f2}
+.hero.editorial-masthead .editorial-masthead-symbol{filter:invert(1);mix-blend-mode:normal}
+.hero.editorial-masthead .editorial-site-name{color:#f5f5f2}
+
+/* Match the embedded YouTube thumbnail (and in-page player) to the monochrome site. */
+.video .youtube-video{filter:grayscale(1)}
+
+/* Keep the source's 16:9 frame intact. Its decoded paper white is RGB 253,253,253;
+   the unused upper space matches it exactly, and all space below is pure black. */
+.editorial-reel .orbit-card-panel.manga-card-panel{background:linear-gradient(to bottom,#fdfdfd 0 66%,#000 66% 100%)}
+.editorial-reel .orbit-card-panel.manga-card-panel::before{background:none}
+.editorial-reel .orbit-card-panel.manga-card-panel .manga-card-video,.editorial-reel .orbit-card-panel.manga-card-panel .manga-video-poster{position:absolute;inset:9.875% 0 auto;width:100%;height:56.25%;min-height:0;max-height:none;aspect-ratio:auto;object-fit:contain;object-position:center center;display:block;background:#fdfdfd;filter:grayscale(1);pointer-events:none;border-radius:0}
+
+/* Use square photography throughout the main site. Keep original logos and video aspect ratios. */
+.media-frame.portrait{aspect-ratio:1 / 1}
+.media-frame.portrait.profile-photo img{filter:grayscale(1);object-fit:cover;object-position:50% 13%}
+/* Keep the profile portrait compact rather than taking the full mobile column. */
+.media-frame.portrait.profile-photo{width:min(100%,260px);justify-self:center}
+@media(max-width:760px){.media-frame.portrait.profile-photo{width:min(62%,220px)}}
+
+/* The light menu is independent of the dark masthead text color. */
+.site-menu{color:#202020}
+.site-menu>a{color:#202020}
+/* Remove the redundant upper-left marks on subpages without altering the home masthead. */
+.sub-hero.no-header-mark{min-height:74px;padding:12px 64px 0 0;display:flex;align-items:center;justify-content:flex-start;flex-direction:row;gap:0}.sub-hero.no-header-mark .profile-breadcrumb{white-space:normal;flex-wrap:wrap}
+/* Contact page: direct email and existing social profiles, with the same tactile monochrome buttons. */
+.contact-page-shell{padding-top:clamp(16px,4vw,38px)}
+.contact-page{max-width:720px;margin:0 auto 0}
+.contact-page h1{margin:0 0 22px;line-height:1.2}
+.contact-page .contact-intro{max-width:none;font-size:1rem;line-height:1.85;color:#41413e;margin:0 0 30px}
+.contact-page .contact-method{margin:28px 0 0;border-top:1px solid var(--line);padding:22px 0 6px}
+.contact-method h2{font-size:clamp(1.12rem,2.5vw,1.4rem);font-weight:750;letter-spacing:.045em;margin:0 0 13px}
+.contact-method .contact-method-button{margin:0;gap:12px;text-align:center;min-height:52px}
+.contact-method .contact-method-sub{text-align:center;font-size:.98rem;margin:13px 0 0;line-height:1.55}
+.contact-method .contact-method-note{text-align:center;font-size:.87rem;color:#575753;margin:6px 0 0;line-height:1.65}
+.contact-method-sub a,.contact-privacy a{color:inherit;text-underline-offset:3px;overflow-wrap:anywhere}
+.contact-social-links{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.contact-page .contact-privacy{font-size:.86rem;margin:28px 0 0;line-height:1.7}
+#inquiryTitle,#historyTitle{scroll-margin-top:160px}
+@media(max-width:760px){.sub-hero.no-header-mark{min-height:64px;padding-top:14px}.contact-page-shell{padding-top:20px}.contact-social-links{grid-template-columns:1fr}.contact-page .contact-method{margin-top:24px;padding-top:18px}.contact-page .contact-method-button{min-height:50px}}

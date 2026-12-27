@@ -13,6 +13,41 @@ let orbitScrollFrame = 0;
 let orbitSettleTimer = 0;
 let orbitArrowTarget = null;
 let orbitTouching = false;
+let orbitVideoTimer = 0;
+let orbitStageVisible = false;
+
+function pauseOrbitVideo(video) {
+  if (!video.paused) video.pause();
+  if (video.readyState >= 1 && video.currentTime > 0) video.currentTime = 0;
+}
+
+// Only the real, front-facing card may play. Mobile's duplicate edge slots
+// show static posters, so one and only one video can run after snapping.
+function isOrbitVideoEligible(video) {
+  const card = orbitCards[orbitIndex];
+  if (!card?.contains(video) || !orbitStageVisible || document.hidden || reduceMotion.matches) return false;
+  if (!orbitMobile.matches) return true;
+  return !orbitTouching && orbitArrowTarget === null && orbitSlots.length &&
+    Math.abs(orbitStage.scrollLeft - orbitSlotLeft(card)) <= 3;
+}
+
+function updateOrbitVideo() {
+  clearTimeout(orbitVideoTimer);
+  orbitCards.forEach(card => {
+    const video = card.querySelector('video[data-orbit-video]');
+    if (!video) return;
+    if (!isOrbitVideoEligible(video)) { pauseOrbitVideo(video); return; }
+    if (!video.paused) return;
+    // Desktop cards rotate over 500ms; start after the card faces forward.
+    orbitVideoTimer = setTimeout(() => {
+      if (!isOrbitVideoEligible(video)) return;
+      video.muted = true;
+      video.play().then(() => {
+        if (!isOrbitVideoEligible(video)) pauseOrbitVideo(video);
+      }).catch(() => {});
+    }, orbitMobile.matches ? 0 : 520);
+  });
+}
 
 function modulo(index, length) { return (index % length + length) % length; }
 
@@ -66,6 +101,7 @@ function setOrbit(nextIndex) {
   });
   paintOrbitDepth();
   if (orbitCount) orbitCount.textContent = `${String(orbitIndex + 1).padStart(2, '0')} / ${String(orbitCards.length).padStart(2, '0')}`;
+  updateOrbitVideo();
 }
 
 function cloneOrbitCard(index) {
@@ -75,6 +111,14 @@ function cloneOrbitCard(index) {
   copy.classList.remove('is-repositioning');
   copy.removeAttribute('aria-current');
   copy.setAttribute('aria-hidden','true');
+  copy.querySelectorAll('video[data-orbit-video]').forEach(video => {
+    const poster = document.createElement('img');
+    poster.src = video.getAttribute('poster');
+    poster.className = 'manga-video-poster';
+    poster.alt = '';
+    poster.width = 960; poster.height = 540;
+    video.replaceWith(poster);
+  });
   copy.querySelectorAll('a,button,[tabindex]').forEach(x=>x.setAttribute('tabindex','-1'));
   return copy;
 }
@@ -99,7 +143,7 @@ function scrollToOrbitSlot(index, smooth = false) {
   if (!slot) return;
   const left = orbitSlotLeft(slot);
   if (smooth && !reduceMotion.matches) orbitStage.scrollTo({left, behavior:'smooth'});
-  else { orbitStage.scrollLeft = left; paintOrbitDepth(); }
+  else { orbitStage.scrollLeft = left; paintOrbitDepth(); updateOrbitVideo(); }
 }
 
 function settleOrbit() {
@@ -113,6 +157,7 @@ function settleOrbit() {
   // The two duplicates at each edge provide the identical adjacent peeks.
   // Rebase to the corresponding real card instantly, after momentum stops.
   if (nearest.dataset.orbitClone) scrollToOrbitSlot(orbitCloneCount + logical);
+  updateOrbitVideo();
 }
 
 function scheduleOrbitSettle() {
@@ -191,12 +236,20 @@ if (orbitStage && orbitCards.length) {
   orbitStage.addEventListener('scroll',onOrbitScroll,{passive:true});
   orbitStage.addEventListener('scrollend',settleOrbit,{passive:true});
   // Allow the browser and iOS WebKit to own the touch gesture and momentum.
-  orbitStage.addEventListener('touchstart',()=>{orbitTouching=true;orbitArrowTarget=null;clearTimeout(orbitSettleTimer)},{passive:true});
+  orbitStage.addEventListener('touchstart',()=>{orbitTouching=true;orbitArrowTarget=null;clearTimeout(orbitSettleTimer);updateOrbitVideo()},{passive:true});
   orbitStage.addEventListener('touchend',()=>{orbitTouching=false;scheduleOrbitSettle()},{passive:true});
   orbitStage.addEventListener('touchcancel',()=>{orbitTouching=false;scheduleOrbitSettle()},{passive:true});
   orbitStage.addEventListener('pointerdown',()=>{orbitArrowTarget=null},{passive:true});
   orbitStage.addEventListener('wheel',()=>{orbitArrowTarget=null},{passive:true});
   orbitMobile.addEventListener('change',e=>e.matches?enableOrbitMobile():disableOrbitMobile());
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      orbitStageVisible = entry.isIntersecting && entry.intersectionRatio >= .15;
+      updateOrbitVideo();
+    }, {threshold:[0,.15]}).observe(orbitStage);
+  } else orbitStageVisible = true;
+  document.addEventListener('visibilitychange',updateOrbitVideo);
+  reduceMotion.addEventListener('change',updateOrbitVideo);
   setOrbit(0);
   if (orbitMobile.matches) enableOrbitMobile();
   let orbitLayoutWidth = orbitStage.clientWidth;

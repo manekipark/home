@@ -31,13 +31,24 @@ if (!prefersReducedMotion.matches && 'IntersectionObserver' in window) {
 
   document.documentElement.classList.add('scroll-effects');
 
+  // Reveal in either direction. Reset only after the element has fully
+  // left an extended viewport, so its 22px transition cannot cause flicker.
   const observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('is-visible');
-      observer.unobserve(entry.target);
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.14) {
+        entry.target.classList.add('is-visible');
+      }
     });
-  }, { threshold: 0.14, rootMargin: '0px 0px -8% 0px' });
+  }, { threshold: 0.14, rootMargin: '0px' });
 
-  revealTargets.forEach(({ element }) => observer.observe(element));
+  const resetObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) entry.target.classList.remove('is-visible');
+    });
+  }, { threshold: 0, rootMargin: '64px 0px 64px 0px' });
+
+  revealTargets.forEach(({ element }) => {
+    observer.observe(element);
+    resetObserver.observe(element);
+  });
 }
