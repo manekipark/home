@@ -1,0 +1,54 @@
+name: Build and publish abejin.com
+on:
+  push:
+    branches: [home]
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare publishing directory
+        run: |
+          mkdir -p "$RUNNER_TEMP/abejin-pages"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/abejin-pages"
+          rm -rf "$RUNNER_TEMP/abejin-pages/.github" "$RUNNER_TEMP/abejin-pages/scripts"
+      - name: Refresh static listings
+        run: python3 scripts/refresh-listings.py --root "$RUNNER_TEMP/abejin-pages"
+      - name: Validate public settings
+        run: |
+          cd "$RUNNER_TEMP/abejin-pages"
+          test -f index.html
+          test -f sitemap.xml
+          test "$(cat CNAME)" = abejin.com
+          grep -q 'Sitemap: https://abejin.com/sitemap.xml' robots.txt
+          for file in index.html guide.html work.html media.html lecture.html privacy.html; do
+            if grep -qi 'name="robots" content="noindex' "$file"; then
+              echo "Unexpected noindex in $file"; exit 1
+            fi
+          done
+          grep -q 'class="media-item"' work.html
+          grep -q 'class="media-item"' media.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/abejin-pages
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
