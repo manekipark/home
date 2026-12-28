@@ -36,7 +36,8 @@ function pick(row, keys) {
 }
 
 function normalizeMediaRows(rows) {
-  const headers = rows.shift()?.map(header => header.trim()) || [];
+  const headers = rows.shift()?.map(header => header.trim().replace(/^\uFEFF/, '')) || [];
+  if (!['掲載日','媒体','掲載内容','URL'].every(h=>headers.includes(h))) throw new Error('Invalid sheet headers');
   return rows.map(values => {
     const row = {};
     headers.forEach((header, index) => { row[header] = values[index] || ''; });
@@ -62,6 +63,8 @@ function renderMediaItems(items) {
     if (item.date) {
       const time = document.createElement('time');
       time.textContent = item.date;
+      const parts = item.date.split(/[/-]/);
+      if (parts.length === 3 && parts.every(p => /^\d+$/.test(p))) time.dateTime = parts.map((p,i)=>p.padStart(i===0?4:2,'0')).join('-');
       meta.appendChild(time);
     }
     if (item.source) {
@@ -71,9 +74,11 @@ function renderMediaItems(items) {
       meta.appendChild(source);
     }
     const title = document.createElement('h3');
-    if (item.url) {
+    let url;
+    try { const parsed = new URL(item.url); if (['https:', 'http:'].includes(parsed.protocol) && !parsed.username && !parsed.password) url = parsed.href; } catch (_) {}
+    if (url) {
       const link = document.createElement('a');
-      link.href = item.url;
+      link.href = url;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       link.textContent = item.title || item.url;
@@ -94,9 +99,11 @@ async function loadMediaItems() {
     const response = await fetch(mediaSheetUrl);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const rows = parseCsv(await response.text());
-    renderMediaItems(normalizeMediaRows(rows));
+    const items = normalizeMediaRows(rows);
+    if (!items.length) throw new Error('Empty feed');
+    renderMediaItems(items);
   } catch (_) {
-    mediaList.innerHTML = '<p class="media-status">掲載情報を読み込めませんでした。</p>';
+    if (!mediaList.querySelector('.media-item')) mediaList.innerHTML = '<p class="media-status">掲載情報を読み込めませんでした。</p>';
   }
 }
 

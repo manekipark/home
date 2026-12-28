@@ -43,7 +43,7 @@
     list.replaceChildren(...items.map(item => {
       const article = document.createElement('article'); article.className = 'media-item';
       const meta = document.createElement('div');
-      if (item.date) { const time = document.createElement('time'); time.textContent = item.date; meta.append(time); }
+      if (item.date) { const time = document.createElement('time'); time.textContent = item.date; const parts = item.date.split(/[/-]/); if (parts.length === 3 && parts.every(p => /^\d+$/.test(p))) time.dateTime = parts.map((p,i)=>p.padStart(i===0?4:2,'0')).join('-'); meta.append(time); }
       if (item.host) { const host = document.createElement('span'); host.className = 'media-source'; host.textContent = item.host; meta.append(host); }
       const title = document.createElement('h3');
       let url;
@@ -65,7 +65,9 @@
     try {
       const response = await fetch(sheetUrl);
       if (!response.ok) throw new Error('HTTP ' + response.status);
-      render(normalize(parseCsv(await response.text())));
-    } catch (_) { status('講演実績を読み込めませんでした。'); }
+      const items = normalize(parseCsv(await response.text()));
+      if (!items.length) throw new Error('Empty feed');
+      render(items);
+    } catch (_) { if (!list.querySelector('.media-item')) status('講演実績を読み込めませんでした。'); }
   })();
 })();

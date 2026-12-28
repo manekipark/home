@@ -229,3 +229,7 @@ a.lecture-header-mark img{filter:none}
 .contact-page .contact-privacy{font-size:.86rem;margin:28px 0 0;line-height:1.7}
 #inquiryTitle,#historyTitle{scroll-margin-top:160px}
 @media(max-width:760px){.sub-hero.no-header-mark{min-height:64px;padding-top:14px}.contact-page-shell{padding-top:20px}.contact-social-links{grid-template-columns:1fr}.contact-page .contact-method{margin-top:24px;padding-top:18px}.contact-page .contact-method-button{min-height:50px}}
+
+/* Keep the institutional profile link in the existing affiliation typography. */
+.profile-affiliations a{color:inherit;text-decoration:none}
+.profile-affiliations a:hover,.profile-affiliations a:focus-visible{text-decoration:underline}
